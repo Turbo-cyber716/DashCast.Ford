@@ -26,7 +26,7 @@ selected_version = version or app['CFBundleShortVersionString']
 selected_number = number or app['CFBundleVersion']
 if not version and widget['CFBundleShortVersionString'] != selected_version:
     raise SystemExit('主应用与扩展的源码版本不一致。')
-print(f'DashCast.Haojue version={selected_version} build={selected_number}')
+print(f'DashCast.Ford version={selected_version} build={selected_number}')
 if args.validate_only:
     raise SystemExit(0)
 if version:
