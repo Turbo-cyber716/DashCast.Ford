@@ -139,7 +139,7 @@ struct DisconnectDashCastInstrumentIntent: AppIntent {
     }
 }
 
-/// 六个操作自动出现在快捷指令中；不需要另外创建 Intent 扩展或应用组。
+/// 项目操作自动出现在快捷指令中；不需要另外创建 Intent 扩展或应用组。
 struct DashCastAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: GetDashCastCarPlayStateIntent(), phrases: ["查询 \(.applicationName) 的 CarPlay 状态"],
@@ -155,7 +155,7 @@ struct DashCastAppShortcuts: AppShortcutsProvider {
         AppShortcut(intent: DisconnectDashCastInstrumentIntent(), phrases: ["断开 \(.applicationName) 的仪表"],
                     shortTitle: "断开仪表", systemImageName: "xmark.circle")
         AppShortcut(intent: ConnectAndWaitDashCastInstrumentIntent(),
-                    phrases: ["连接 \\(.applicationName) 的车机并等待完成"],
+                    phrases: ["连接 \(.applicationName) 的车机并等待完成"],
                     shortTitle: "连接并等待", systemImageName: "link.circle")
     }
 }
