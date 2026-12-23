@@ -17,9 +17,9 @@
 
 工作流包含项目与公开文件检查、协议测试、音频/视频测试和未签名 IPA 构建。模拟器截图为辅助检查，失败不会替代真机验证。
 
-成功后的产物名称为 `DashCast.Haojue-unsigned-<提交号>`，包含：
+成功后的产物名称为 `DashCast.Ford-unsigned-<提交号>`，包含：
 
-- `DashCast-Haojue.ipa`
+- `DashCast-Ford.ipa`
 - `DashCast-Haojue.ipa.sha256`
 
 同时保留构建诊断和模拟器预览产物七天。下载后请按 `.sha256` 文件校验。IPA 文件名固定为 `DashCast-Haojue.ipa`，校验文件名固定为 `DashCast-Haojue.ipa.sha256`。
