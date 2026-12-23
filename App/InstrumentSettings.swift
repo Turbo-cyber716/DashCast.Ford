@@ -10,7 +10,6 @@ struct InstrumentSettings: Equatable {
         case hd = "1280x720"
         case wide = "1024x600"
         case wvga = "800x480"
-        case haojueInstrument = "800x384"
 
         var dimensions: (width: Int, height: Int) {
             switch self {
@@ -20,7 +19,6 @@ struct InstrumentSettings: Equatable {
             case .hd: return (1280, 720)
             case .wide: return (1024, 600)
             case .wvga: return (800, 480)
-            case .haojueInstrument: return (InstrumentVideoProfile.width, InstrumentVideoProfile.height)
             }
         }
         var title: String {
@@ -32,7 +30,6 @@ struct InstrumentSettings: Equatable {
             case .hd: return "1280 × 720"
             case .wide: return "1024 × 600"
             case .wvga: return "800 × 480"
-            case .haojueInstrument: return "800 × 384（豪爵仪表）"
             }
         }
     }

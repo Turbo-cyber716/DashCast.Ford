@@ -18,6 +18,7 @@ protocol DashCastAutomationTarget: AnyObject {
     func automationStartCarPlay() throws
     func automationStopCarPlay()
     func automationConnectInstrument() throws
+    func automationConnectInstrumentAndWait() async throws -> DashCastProjectionState
     func automationDisconnectInstrument()
 }
 
@@ -74,6 +75,11 @@ final class DashCastAutomation<Target: DashCastAutomationTarget> {
         let controller = controllerForCommand()
         if projectionState == .disconnected { try controller.automationConnectInstrument() }
         return projectionState
+    }
+
+    /// 等待当前连接操作的真实握手结果；重复调用共享同一连接操作。
+    func connectInstrumentAndWait() async throws -> DashCastProjectionState {
+        return try await controllerForCommand().automationConnectInstrumentAndWait()
     }
 
     @discardableResult

@@ -28,6 +28,23 @@ private func runDashCastAutomation<Value>(_ title: String, operation: () throws 
     }
 }
 
+/// 异步自动化记录完整等待结果，不把“已派发连接请求”误报为连接成功。
+@MainActor
+private func runDashCastAutomationAsync<Value>(
+    _ title: String,
+    operation: () async throws -> Value
+) async throws -> Value {
+    RuntimeDiagnostics.shared.record("[快捷指令] 开始：" + title)
+    do {
+        let value = try await operation()
+        RuntimeDiagnostics.shared.record("[快捷指令] 完成：\(title)，状态=\(value)")
+        return value
+    } catch {
+        RuntimeDiagnostics.shared.record("[快捷指令] 失败或取消：\(title)，\(error.localizedDescription)")
+        throw error
+    }
+}
+
 struct GetDashCastCarPlayStateIntent: AppIntent {
     static var title: LocalizedStringResource = "获取当前 CarPlay 状态"
     static var description = IntentDescription("返回本进程实时状态；不会启动 CarPlay 或自动连接仪表。")
@@ -93,6 +110,22 @@ struct ConnectDashCastInstrumentIntent: AppIntent {
     }
 }
 
+/// 连接成功后才返回；适合需要确认车机已完成握手的自动化流程。
+struct ConnectAndWaitDashCastInstrumentIntent: AppIntent {
+    static var title: LocalizedStringResource = "连接车机并等待完成"
+    static var description = IntentDescription("使用已保存的网络配置连接车机，最多等待 90 秒并进行有限重试；只有 EasyConn 握手成功才返回已连接。")
+    static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<DashCastProjectionState> {
+        let state = try await runDashCastAutomationAsync("连接车机并等待完成") {
+            try await DashCastAutomationAccess.session.connectInstrumentAndWait()
+        }
+        return .result(value: state)
+    }
+}
+
 struct DisconnectDashCastInstrumentIntent: AppIntent {
     static var title: LocalizedStringResource = "断开仪表"
     static var description = IntentDescription("取消网络等待、发现和仪表连接；保留 CarPlay。已断开时不重复操作。")
@@ -106,7 +139,7 @@ struct DisconnectDashCastInstrumentIntent: AppIntent {
     }
 }
 
-/// 六个操作自动出现在快捷指令中；不需要另外创建 Intent 扩展或应用组。
+/// 项目操作自动出现在快捷指令中；不需要另外创建 Intent 扩展或应用组。
 struct DashCastAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: GetDashCastCarPlayStateIntent(), phrases: ["查询 \(.applicationName) 的 CarPlay 状态"],
@@ -121,5 +154,8 @@ struct DashCastAppShortcuts: AppShortcutsProvider {
                     shortTitle: "连接仪表", systemImageName: "link")
         AppShortcut(intent: DisconnectDashCastInstrumentIntent(), phrases: ["断开 \(.applicationName) 的仪表"],
                     shortTitle: "断开仪表", systemImageName: "xmark.circle")
+        AppShortcut(intent: ConnectAndWaitDashCastInstrumentIntent(),
+                    phrases: ["连接 \(.applicationName) 的车机并等待完成"],
+                    shortTitle: "连接并等待", systemImageName: "link.circle")
     }
 }
