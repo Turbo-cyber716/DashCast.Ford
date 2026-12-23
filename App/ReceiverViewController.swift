@@ -367,8 +367,30 @@ final class ReceiverViewController: UIViewController, DashCastAutomationTarget {
     }
     func automationConnectInstrument() throws {
         guard instrumentState == .disconnected else { return }
-        guard settings.canConnect else { throw ConfigurationError("请先保存完整的仪表 Wi-Fi 配置及 IP，或启用仪表发现。") }
+        guard settings.canConnect else { throw ConfigurationError("请先保存完整的车机 Wi-Fi 配置及 IP，或启用自动发现。") }
         joinAndConnect(settings)
+    }
+    /// 快捷指令等待真实 EasyConn 握手；并发调用共享同一连接操作。
+    func automationConnectInstrumentAndWait() async throws -> DashCastProjectionState {
+        try Task.checkCancellation()
+        if instrumentState == .connected {
+            if easyConn.connectionSnapshot() == .connected { return .connected }
+            log("[连接操作] 快捷指令发现旧连接已失效，先清理再重连。")
+            cancelInstrumentConnection()
+        }
+        try await instrumentOperation.waitForConnection { [self] in
+            try Task.checkCancellation()
+            if !settings.passwordIsKnown { settings = try InstrumentSettings.load() }
+            guard settings.canConnect else {
+                throw ConfigurationError("请先保存完整的车机 Wi-Fi 配置及 IP，或启用自动发现。")
+            }
+            joinAndConnect(settings, automationOwned: true)
+        }
+        try Task.checkCancellation()
+        guard instrumentState == .connected, easyConn.connectionSnapshot() == .connected else {
+            throw InstrumentConnectionOperation.Failure.stopped("车机刚建立的连接已失效，请重试。")
+        }
+        return .connected
     }
     func automationDisconnectInstrument() {
         cancelInstrumentConnection()
