@@ -21,6 +21,11 @@ private final class AutomationTarget: DashCastAutomationTarget {
         if rejectConnect { throw Failure.invalidConfiguration }
         connects += 1; automationProjectionState = .connecting
     }
+    func automationConnectInstrumentAndWait() async throws -> DashCastProjectionState {
+        try automationConnectInstrument()
+        automationProjectionState = .connected
+        return .connected
+    }
     func automationDisconnectInstrument() {
         disconnects += 1; automationProjectionState = .disconnected
     }
@@ -29,7 +34,7 @@ private final class AutomationTarget: DashCastAutomationTarget {
 @main
 private enum DashCastAutomationSmoke {
     @MainActor
-    static func main() throws {
+    static func main() async throws {
         var creations = 0
         let target = AutomationTarget()
         let session = DashCastAutomation {
@@ -81,6 +86,12 @@ private enum DashCastAutomationSmoke {
         let normalLaunch = DashCastAutomation { normalTarget }
         _ = normalLaunch.controllerForDisplay()
         precondition(!normalTarget.prepared, "普通打开 App 仍应保留原启动自动连接逻辑")
+
+        let waitingTarget = AutomationTarget()
+        let waitingSession = DashCastAutomation { waitingTarget }
+        let waitedState = try await waitingSession.connectInstrumentAndWait()
+        precondition(waitedState == .connected && waitingTarget.connects == 1,
+                     "等待式连接应返回真实连接完成状态")
         print("PASS: automation cold queries, session reuse, idempotent commands, state transitions and errors")
     }
 }
