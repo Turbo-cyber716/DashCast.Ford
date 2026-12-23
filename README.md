@@ -15,6 +15,7 @@
 - **高分辨率 H.264 转码**：VideoToolbox 编码升级为 `H.264 Baseline AutoLevel`，按像素规模动态调整目标码率（`2016×756` 为 8 Mbps，更大宽屏最高 10 Mbps）。
 - **宽屏显示比例适配**：大屏 CarPlay 按约 155 PPI 动态计算物理宽高，在 27 英寸半屏下呈现更舒适的 2x 布局比例。
 - **车机触控回传**：解析亿连 `0x40010` 单指触控事件，按等比缩放区域反向映射至 CarPlay HID 坐标，并在设置中提供开关（默认开启）。
+- **有界连接重试**：车机连接采用 90 秒总期限、最多 3 轮尝试；Wi-Fi / IPv4 等待、自动发现与 EasyConn 握手失败均进入受控重试，后台执行时间到期会主动结束本轮，不无限重连。
 - **本机画面预览与连接引导**：首页直接展示本机 CarPlay 画面预览、实时握手状态与错误提示、4 步可视化连接引导，以及点击预览区/按钮进入横屏全屏操控。
 - **兼容 xcertplay Remote MFI 远程认证**：支持在「设置 → CarPlay 认证（MFi）」中切换**远程 MFi 服务**（兼容 `shilapi/xcertplay` 的 `GET /mfi/certificate`、`POST /mfi/sign`、`POST /mfi/reset`、可选 Bearer Token、MFI v2/v3 与 BAA 证书，内置连通性测试）或**本地文件**模式。
 
