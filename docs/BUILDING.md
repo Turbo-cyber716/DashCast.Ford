@@ -20,9 +20,9 @@
 成功后的产物名称为 `DashCast.Ford-unsigned-<提交号>`，包含：
 
 - `DashCast-Ford.ipa`
-- `DashCast-Haojue.ipa.sha256`
+- `DashCast-Ford.ipa.sha256`
 
-同时保留构建诊断和模拟器预览产物七天。下载后请按 `.sha256` 文件校验。IPA 文件名固定为 `DashCast-Haojue.ipa`，校验文件名固定为 `DashCast-Haojue.ipa.sha256`。
+同时保留构建诊断和模拟器预览产物七天。下载后请按 `.sha256` 文件校验。IPA 文件名固定为 `DashCast-Ford.ipa`，校验文件名固定为 `DashCast-Ford.ipa.sha256`。
 
 ## 个人签名与认证文件
 
