@@ -542,7 +542,14 @@ final class ReceiverViewController: UIViewController, DashCastAutomationTarget {
     }
     private func applySettings(_ value: InstrumentSettings) {
         let previous = settings; settings = value
-        if (waitingForWiFi || discoveringInstrument) && (previous.host != value.host || previous.ssid != value.ssid || previous.password != value.password || previous.discoverInstrument != value.discoverInstrument) {
+        let instrumentNetworkChanged = previous.host != value.host
+            || previous.ssid != value.ssid
+            || previous.password != value.password
+            || previous.wifiChannel != value.wifiChannel
+            || previous.discoverInstrument != value.discoverInstrument
+            || previous.instrumentName != value.instrumentName
+        if instrumentOperation.isActive && instrumentNetworkChanged {
+            log("[连接操作] 网络或发现配置发生变化，取消旧连接，避免继续使用过期参数。")
             cancelInstrumentConnection()
         }
         let authChanged = previous.authMode != value.authMode || previous.remoteMFiURL != value.remoteMFiURL || previous.remoteMFiToken != value.remoteMFiToken
