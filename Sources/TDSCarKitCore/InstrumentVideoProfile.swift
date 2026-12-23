@@ -27,7 +27,7 @@ public enum InstrumentVideoProfile {
     public static let maximumFPS = 30
     public static let bitrate = 4_194_304
     public static let pullFrameRate = 0
-    public static let defaultTarget = Target(width: width, height: height, maximumFPS: maximumFPS, bitrate: bitrate)
+    public static let defaultTarget = Target(width: width, height: height, maximumFPS: maximumFPS)
 
     /// 按输出像素规模推荐 H.264 码率：小分辨率约 4 Mbps，2016×756 蒙迪欧半屏使用 8 Mbps。
     public static func recommendedBitrate(width: Int, height: Int) -> Int {
